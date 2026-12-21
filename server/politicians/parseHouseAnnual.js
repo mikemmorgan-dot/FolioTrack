@@ -15,6 +15,7 @@ import { parseAssetValue } from './assetValue.js';
 import { classifyHolding } from './holdingClass.js';
 import { bandText, forEachPdfPage, itemsToRows, rowText } from './pdfItems.js';
 import { HOUSE_BASE } from './parseHouse.js';
+import { houseAssetLeaf } from './holdingName.js';
 
 export function houseAnnualUrl(year, docId) {
   return `${HOUSE_BASE}/public_disc/financial-pdfs/${year}/${docId}.pdf`;
@@ -236,7 +237,7 @@ function takeOwnerFromAsset(asset, owner) {
 
 function finishAsset(draft) {
   const split = takeOwnerFromAsset(
-    draft.parts.join(' ').replace(/\s+/g, ' ').trim().replace(/\s*⇒\s*/g, ' ').trim(),
+    houseAssetLeaf(draft.parts.join(' ').replace(/\s+/g, ' ').trim()),
     draft.owner,
   );
   const asset = split.asset.replace(/\s*\*\s*Investment Vehicle details available\b.*/i, '').trim();

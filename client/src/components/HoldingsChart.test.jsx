@@ -61,6 +61,33 @@ describe('holdings chart', () => {
     expect(screen.queryByText('No ticker')).toBeNull();
   });
 
+  it('shows ticker and company name on a cleaned position slice', () => {
+    render(<HoldingsChart holdings={{
+      ...holdings,
+      positions: [{
+        id: 'p-vymi',
+        kind: 'position',
+        label: 'VYMI · Vanguard International High Dividend Yield ETF',
+        asset: 'Vanguard International High Dividend Yield ETF',
+        ticker: 'VYMI',
+        pct: 100,
+        midpoint: 175000,
+        count: 1,
+        min: 100001,
+        max: 250000,
+        valueRange: '$100,001 - $250,000',
+        valueBound: 'range',
+        owner: 'spouse',
+        assetClass: 'etf_fund',
+      }],
+    }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Positions' }));
+    expect(screen.getAllByText('VYMI').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Vanguard International High Dividend Yield ETF').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/RBC Wealth Management/)).toBeNull();
+    expect(screen.queryByText('No ticker')).toBeNull();
+  });
+
   it('labels OCR-derived holdings and lists undetermined values outside the totals', () => {
     render(<HoldingsChart holdings={{
       ...holdings,

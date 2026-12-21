@@ -876,6 +876,8 @@ a.ext { color: var(--green); text-decoration: none; }
   padding: 12px; margin-top: 8px;
 }
 .hold-detail-top { display: flex; gap: 8px; align-items: flex-start; }
+.hold-detail-id { min-width: 0; flex: 1; }
+.hold-detail-id strong { display: block; overflow-wrap: anywhere; }
 .hold-swatch { width: 12px; height: 12px; border-radius: 99px; flex: none; margin-top: 4px; }
 .hold-legend { list-style: none; margin: 12px 0 0; padding: 0; }
 .hold-legend li { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
@@ -885,14 +887,21 @@ a.ext { color: var(--green); text-decoration: none; }
   border-radius: 12px; padding: 8px 10px; color: var(--text);
 }
 .hold-legend button.on { border-color: var(--green); }
+.hold-legend-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hold-legend-ticker { font-size: 14px; font-weight: 750; letter-spacing: -0.01em; }
 .hold-legend-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
-.hold-legend-pct { font-variant-numeric: tabular-nums; color: var(--text-2); font-size: 14px; }
+.hold-legend-text .hold-legend-name { font-size: 13px; font-weight: 550; color: var(--text-2); }
+.hold-legend-pct { font-variant-numeric: tabular-nums; color: var(--text-2); font-size: 14px; flex: none; }
 .hold-members {
-  list-style: none; margin: 8px 0 0; padding: 0; max-height: 240px; overflow: auto;
+  list-style: none; margin: 8px 0 0; padding: 0 0 8px; max-height: min(52vh, 420px); overflow: auto;
 }
 .hold-members li {
-  font-size: 13px; line-height: 1.35; color: var(--text-2); padding: 3px 0 3px 20px;
+  font-size: 13px; line-height: 1.35; color: var(--text-2); padding: 4px 0 4px 20px;
 }
+.hold-member-ticker {
+  display: block; color: var(--text); font-weight: 750; font-size: 13px; letter-spacing: -0.01em;
+}
+.hold-member-name { display: block; overflow-wrap: anywhere; }
 .ptr-text-btn {
   background: none; border: none; padding: 0; color: var(--green);
   font-size: inherit; font-weight: 700; text-decoration: underline;

@@ -337,7 +337,7 @@ describe('versioning and the chart', () => {
       label: 'Over $50M each (25 holdings)',
     });
     expect(slices[0].names).toHaveLength(25);
-    expect(slices[0].names[0] < slices[0].names[1]).toBe(true);
+    expect(slices[0].names[0].name < slices[0].names[1].name).toBe(true);
     expect(slices.filter((slice) => slice.kind === 'position').map((slice) => slice.asset)).toEqual([
       'Listed 0', 'Listed 1', 'Listed 2',
     ]);
