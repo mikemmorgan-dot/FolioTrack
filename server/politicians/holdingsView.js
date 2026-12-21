@@ -5,6 +5,7 @@
 import { formatUsd, sumHoldingValues, totalValueLabel } from './assetValue.js';
 import { classifyHolding, holdingClassLabel, holdingMatchable } from './holdingClass.js';
 import { isReadableAnnual, selectCurrentAnnual } from './annualRecords.js';
+import { presentHoldingIdentity } from './holdingName.js';
 
 const TOP_N = 12;
 // A tie a little past the top 12 can still be named one by one. A larger tie
@@ -36,12 +37,13 @@ function withPercents(slices, totalMid) {
 }
 
 function positionSlice(row, index) {
+  const identity = presentHoldingIdentity(row);
   return {
     id: row.id || `p-${index}`,
     kind: 'position',
-    label: row.ticker || row.asset,
-    asset: row.asset,
-    ticker: row.ticker || null,
+    label: identity.label,
+    asset: identity.asset,
+    ticker: identity.ticker,
     tickerNorm: row.tickerNorm || null,
     tickerSource: row.tickerSource || null,
     assetClass: row.assetClass || 'other',
@@ -100,8 +102,17 @@ function shortHoldingName(asset) {
   const text = String(asset || '').replace(/\s+/g, ' ').trim();
   const cut = text.split(/\s+(?:Location|Underlying|See [Ll]ine|U\.?S\.?\s*bank account)\b/i)[0].replace(/[*,.:]+$/g, '').trim();
   const base = cut || text || 'Holding';
-  if (base.length <= 72) return base;
-  return `${base.slice(0, 69).trim()}...`;
+  if (base.length <= 88) return base;
+  return `${base.slice(0, 85).trim()}...`;
+}
+
+function memberIdentity(row) {
+  const identity = presentHoldingIdentity(row);
+  return {
+    ticker: identity.ticker,
+    name: shortHoldingName(identity.asset),
+    label: identity.ticker ? `${identity.ticker} · ${shortHoldingName(identity.asset)}` : shortHoldingName(identity.asset),
+  };
 }
 
 function bucketLabel(rows) {
@@ -133,7 +144,7 @@ function groupedSlice(rows, kind, label) {
     max: totals.max,
     midpoint: totals.midpoint,
     count: rows.length,
-    names: kind === 'bucket' && rows.length <= 40 ? rows.map((row) => shortHoldingName(row.asset || row.ticker)) : [],
+    names: kind === 'bucket' && rows.length <= 40 ? rows.map((row) => memberIdentity(row)) : [],
   };
 }
 
@@ -302,7 +313,11 @@ export function presentHoldings({ filings = [], holdings = [], held = null } = {
     };
   }
   const source = current.source || '';
-  const rows = withHeld(classifyRows(holdings.filter((row) => row.filingId === current.id), source), held);
+  const rows = withHeld(classifyRows(holdings.filter((row) => row.filingId === current.id), source), held)
+    .map((row) => {
+      const identity = presentHoldingIdentity(row);
+      return { ...row, asset: identity.asset, ticker: identity.ticker || row.ticker || null };
+    });
   const valued = rows.filter(isValuedHolding);
   const undetermined = rows.filter((row) => row.valueBound === 'undetermined');
   const totals = sumHoldingValues(valued);

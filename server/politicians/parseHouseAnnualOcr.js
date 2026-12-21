@@ -8,6 +8,7 @@ import { classifyHolding } from './holdingClass.js';
 import { canonicalTicker } from './normalize.js';
 import { groupOcrLines, OCR_MIN_CONFIDENCE } from './ocrRows.js';
 import { houseAnnualResult, createHouseAnnualParse } from './parseHouseAnnual.js';
+import { houseAssetLeaf } from './holdingName.js';
 
 const MIN_CONFIDENCE = OCR_MIN_CONFIDENCE;
 const FLOOR_TYPOS = new Map(AMOUNT_RANGES.map(([min, max, label]) => {
@@ -143,7 +144,7 @@ function tickerFromAsset(asset) {
 }
 
 function holdingFromParts({ asset, range, owner, confidence, typo }) {
-  const name = asset.replace(/\s*\[[A-Z0-9]{2}\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const name = houseAssetLeaf(asset).replace(/\s*\[[A-Z0-9]{2}\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
   if (!name || name.length < 3) return null;
   const code = ([...name.matchAll(/\[([A-Z0-9]{2})\]/g)].pop() || [])[1] || null;
   const base = {

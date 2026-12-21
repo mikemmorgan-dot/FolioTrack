@@ -105,13 +105,18 @@ function Detail({ slice, color }) {
     <div className="hold-detail">
       <div className="hold-detail-top">
         <span className="hold-swatch" style={{ background: color }} />
-        <strong>{slice.asset || slice.label}</strong>
+        <div className="hold-detail-id">
+          {slice.kind === 'position' && slice.ticker ? <div className="hold-legend-ticker">{slice.ticker}</div> : null}
+          <strong>{slice.asset || slice.label}</strong>
+        </div>
       </div>
       {(slice.ticker || slice.assetClass) && (
         <div className="ptr-meta">
-          {slice.ticker ? slice.ticker : (CLASS_LABELS[slice.assetClass] || slice.assetClass)}
+          {slice.kind === 'position' && slice.ticker
+            ? (CLASS_LABELS[slice.assetClass] || slice.assetClass || '')
+            : (slice.ticker ? slice.ticker : (CLASS_LABELS[slice.assetClass] || slice.assetClass))}
           {slice.ticker && slice.tickerSource === 'name_match' ? ' · matched from name' : ''}
-          {slice.ticker && slice.assetClass ? ` · ${CLASS_LABELS[slice.assetClass] || slice.assetClass}` : ''}
+          {slice.kind !== 'position' && slice.ticker && slice.assetClass ? ` · ${CLASS_LABELS[slice.assetClass] || slice.assetClass}` : ''}
         </div>
       )}
       {slice.owner && <div className="ptr-meta">{ownerName(slice.owner)}</div>}
@@ -126,7 +131,16 @@ function Detail({ slice, color }) {
       )}
       {slice.names?.length > 0 && (
         <ul className="hold-members">
-          {slice.names.map((name, index) => <li key={`${name}-${index}`}>{name}</li>)}
+          {slice.names.map((entry, index) => {
+            const name = typeof entry === 'string' ? entry : (entry.name || entry.label);
+            const ticker = typeof entry === 'string' ? null : entry.ticker;
+            return (
+              <li key={`${ticker || ''}-${name}-${index}`}>
+                {ticker ? <span className="hold-member-ticker">{ticker}</span> : null}
+                <span className="hold-member-name">{name}</span>
+              </li>
+            );
+          })}
         </ul>
       )}
       {held.length > 0 && (
@@ -224,7 +238,14 @@ export default function HoldingsChart({ holdings }) {
                   onClick={() => setSelected(index)}
                 >
                   <span className="hold-swatch" style={{ background: COLORS[index % COLORS.length] }} />
-                  <span className="hold-legend-name">{slice.label}</span>
+                  {slice.kind === 'position' ? (
+                    <span className="hold-legend-text">
+                      {slice.ticker ? <span className="hold-legend-ticker">{slice.ticker}</span> : null}
+                      <span className="hold-legend-name">{slice.asset || slice.label}</span>
+                    </span>
+                  ) : (
+                    <span className="hold-legend-name">{slice.label}</span>
+                  )}
                   <span className="hold-legend-pct">{slice.pct}%</span>
                 </button>
                 {(slice.heldModels || []).length > 0 && <span className="pill green">In your models</span>}
@@ -242,7 +263,8 @@ export default function HoldingsChart({ holdings }) {
           <ul className="hold-members">
             {holdings.undetermined.map((row) => (
               <li key={row.id || row.asset}>
-                {row.asset}
+                {row.ticker ? <span className="hold-member-ticker">{row.ticker}</span> : null}
+                <span className="hold-member-name">{row.asset}</span>
                 {row.ocr ? ' · OCR' : ''}
                 {row.ocr && row.ocrConfidence != null ? ` ${row.ocrConfidence}` : ''}
               </li>
