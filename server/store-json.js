@@ -9,6 +9,7 @@ import { planNavBatch, todayToronto, batchError } from './nav.js';
 import { normalizePublishedReturns } from './factsheet/publishedReturns.js';
 import { coerceAlertSettings, applyAlertSettingsPatch } from './alerts/settings.js';
 import { installMemoryPolitician } from './politicians/memoryStore.js';
+import { installMemoryLiquidity } from './liquidity/memoryStore.js';
 import { snapshotFromSeries } from './alerts/drawdown.js';
 import { monthEndCloses } from './perf.js';
 
@@ -359,3 +360,4 @@ export class JsonStore {
 }
 
 installMemoryPolitician(JsonStore);
+installMemoryLiquidity(JsonStore);

@@ -967,3 +967,17 @@ a.ext { color: var(--green); text-decoration: none; }
 .ptr-rollup { cursor: default; }
 .ptr-rank-amt.pos { color: var(--green); }
 .ptr-rank-amt.neg { color: var(--red); }
+
+/* ---------- liquidity tracker ---------- */
+.liq-hero { margin-top: 8px; }
+.liq-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.liq-hero-value { font-family: var(--display); font-size: 32px; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; }
+.liq-level { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.liq-stats { grid-template-columns: 1fr; }
+.liq-stats .ptr-stat-n { font-size: 16px; }
+.liq-chart-readout { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; font-size: 13px; color: var(--text-2); margin: 8px 0 2px; }
+.liq-chart-readout strong { color: var(--text); font-size: 15px; }
+.liq-card { margin: 0; }
+@media (min-width: 420px) {
+  .liq-stats { grid-template-columns: repeat(3, 1fr); }
+}

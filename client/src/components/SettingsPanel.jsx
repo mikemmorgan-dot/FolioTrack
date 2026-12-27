@@ -121,9 +121,20 @@ export default function SettingsPanel({ onClose, onSaved, onAlertCount }) {
   const [testMsg, setTestMsg] = useState(null);
   const [ptrSettings, setPtrSettings] = useState(null);
   const [ptrNote, setPtrNote] = useState('');
+  const [liqSettings, setLiqSettings] = useState(null);
+  const [liqStatus, setLiqStatus] = useState(null);
+  const [liqNote, setLiqNote] = useState('');
+  const [liqBillions, setLiqBillions] = useState('150');
+  const [liqPct, setLiqPct] = useState('2.5');
 
   useEffect(() => {
     api.politicianSettings().then(setPtrSettings).catch(() => {});
+    api.liquiditySettings().then((s) => {
+      setLiqSettings(s);
+      if (s?.bigMoveBillions != null) setLiqBillions(String(s.bigMoveBillions));
+      if (s?.bigMovePct != null) setLiqPct(String(s.bigMovePct));
+    }).catch(() => {});
+    api.liquidityStatus().then(setLiqStatus).catch(() => {});
   }, []);
 
   async function savePtr(patch) {
@@ -132,6 +143,19 @@ export default function SettingsPanel({ onClose, onSaved, onAlertCount }) {
       setPtrNote('Saved');
     } catch (e) {
       setPtrNote(e.message);
+    }
+  }
+
+  async function saveLiq(patch) {
+    try {
+      const next = await api.saveLiquiditySettings(patch);
+      setLiqSettings(next);
+      if (next?.bigMoveBillions != null) setLiqBillions(String(next.bigMoveBillions));
+      if (next?.bigMovePct != null) setLiqPct(String(next.bigMovePct));
+      setLiqNote('Saved');
+      api.liquidityStatus().then(setLiqStatus).catch(() => {});
+    } catch (e) {
+      setLiqNote(e.message);
     }
   }
 
@@ -474,6 +498,59 @@ export default function SettingsPanel({ onClose, onSaved, onAlertCount }) {
           ><span /></button>
         </div>
         {ptrNote && <p className="ed-hint">{ptrNote}</p>}
+
+        <div className="ed-section">Liquidity alerts</div>
+        <p className="ed-hint">
+          Emails go to the alert email above when weekly Fed Net Liquidity moves by the dollar or percent threshold, or when the regime shifts. A regime shift is a cross of the 13-week average, or a year over year growth sign flip. Each weekly WALCL release sends at most one email per trigger type.
+        </p>
+        <div className="switch-row">
+          <div>
+            <div className="switch-label">Liquidity alerts {liqSettings?.liquidityAlertsEnabled === false ? 'off' : 'on'}</div>
+          </div>
+          <button type="button" role="switch" aria-label="Liquidity alerts"
+            aria-checked={liqSettings?.liquidityAlertsEnabled !== false}
+            className={`switch${liqSettings?.liquidityAlertsEnabled !== false ? ' on' : ''}`}
+            onClick={() => saveLiq({ liquidityAlertsEnabled: liqSettings?.liquidityAlertsEnabled === false })}
+          ><span /></button>
+        </div>
+        <div className="switch-row">
+          <div>
+            <div className="switch-label">Big weekly move</div>
+            <p className="ed-hint">Alert when the weekly change is at least the billion or percent threshold.</p>
+          </div>
+          <button type="button" role="switch" aria-label="Big weekly move"
+            aria-checked={liqSettings?.bigMoveEnabled !== false}
+            className={`switch${liqSettings?.bigMoveEnabled !== false ? ' on' : ''}`}
+            onClick={() => saveLiq({ bigMoveEnabled: liqSettings?.bigMoveEnabled === false })}
+          ><span /></button>
+        </div>
+        <label className="field"><span>Weekly move threshold ($B)</span>
+          <input type="number" inputMode="decimal" min="1" max="2000" step="1" value={liqBillions}
+            onChange={(e) => setLiqBillions(e.target.value)}
+            onBlur={() => saveLiq({ bigMoveBillions: Number(liqBillions) })} />
+        </label>
+        <label className="field"><span>Weekly move threshold (%)</span>
+          <input type="number" inputMode="decimal" min="0.1" max="50" step="0.1" value={liqPct}
+            onChange={(e) => setLiqPct(e.target.value)}
+            onBlur={() => saveLiq({ bigMovePct: Number(liqPct) })} />
+        </label>
+        <div className="switch-row">
+          <div>
+            <div className="switch-label">Regime shift</div>
+            <p className="ed-hint">Alert when net liquidity crosses its 13-week average, or when year over year growth flips sign.</p>
+          </div>
+          <button type="button" role="switch" aria-label="Regime shift"
+            aria-checked={liqSettings?.regimeShiftEnabled !== false}
+            className={`switch${liqSettings?.regimeShiftEnabled !== false ? ' on' : ''}`}
+            onClick={() => saveLiq({ regimeShiftEnabled: liqSettings?.regimeShiftEnabled === false })}
+          ><span /></button>
+        </div>
+        <p className="ed-hint">
+          Last checked: {liqStatus?.lastCheckedAt ? formatWhen(liqStatus.lastCheckedAt) : 'not yet'}.
+          Last alert sent: {liqStatus?.lastAlertSentAt ? formatWhen(liqStatus.lastAlertSentAt) : 'none'}.
+          {liqStatus?.lastAlertError ? ` Last email error: ${liqStatus.lastAlertError}.` : ''}
+        </p>
+        {liqNote && <p className="ed-hint">{liqNote}</p>}
       </div>
     </div>
   );

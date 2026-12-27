@@ -14,6 +14,7 @@ import GeoSectorTab from './components/tabs/GeoSectorTab.jsx';
 import AllocationTab from './components/tabs/AllocationTab.jsx';
 import CompareTab from './components/tabs/CompareTab.jsx';
 import PoliticianTrades from './components/PoliticianTrades.jsx';
+import LiquidityTracker from './components/LiquidityTracker.jsx';
 
 export const RISK_COLORS = { 1: '#4FC3F7', 2: '#35C9A8', 3: '#E5C044', 4: '#F0913E', 5: '#F0655B' };
 export const RISK_LABELS = { 1: 'Conservative', 2: 'Balanced', 3: 'Balanced Growth', 4: 'Growth', 5: 'Aggressive' };
@@ -46,6 +47,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [alertCount, setAlertCount] = useState(0);
   const [tradesOpen, setTradesOpen] = useState(false);
+  const [liquidityOpen, setLiquidityOpen] = useState(false);
   const [tradeTicker, setTradeTicker] = useState('');
   const [tradeBadges, setTradeBadges] = useState({});
 
@@ -132,6 +134,7 @@ export default function App() {
           <button type="button" className="app-menu-backdrop" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
           <div className="app-menu" role="menu">
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setTradeTicker(''); setTradesOpen(true); }}>Politician trades</button>
+            <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setLiquidityOpen(true); }}>Liquidity Tracker</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setPricesOpen(true); }}>Prices</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setSettingsOpen(true); }}>
               Settings
@@ -210,6 +213,10 @@ export default function App() {
           initialTicker={tradeTicker}
           onClose={() => { setTradesOpen(false); refreshTradeBadges(); }}
         />
+      )}
+
+      {liquidityOpen && (
+        <LiquidityTracker onClose={() => setLiquidityOpen(false)} />
       )}
 
       {pricesOpen && (
