@@ -151,6 +151,16 @@ export const api = {
       body: JSON.stringify(body),
     }),
   refreshPoliticianTrades: () => j('/api/politician-trades/refresh', { method: 'POST' }),
+  liquidity: () => j('/api/liquidity'),
+  refreshLiquidity: () => j('/api/liquidity/refresh', { method: 'POST' }),
+  liquiditySettings: () => j('/api/liquidity/settings'),
+  saveLiquiditySettings: (body) =>
+    j('/api/liquidity/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  liquidityStatus: () => j('/api/liquidity/status'),
   testAlertEmail: async () => {
     const res = await fetch('/api/alerts/test-email', { method: 'POST' });
     const body = await res.json().catch(() => ({}));

@@ -46,6 +46,8 @@ import { runPoliticianPoll } from './politicians/ingest.js';
 import { createPoliticianCoordinator } from './politicians/runner.js';
 import { startPoliticianScheduler } from './politicians/schedule.js';
 import { startAnnualIngest } from './politicians/annualSchedule.js';
+import { createLiquidityRouter } from './liquidity/http.js';
+import { refreshAndAlert as refreshLiquidityAndAlert } from './liquidity/refresh.js';
 import {
   ANNUAL_BACKFILL_BUDGET_MS,
   ANNUAL_BACKFILL_INITIAL_DELAY_MS,
@@ -776,6 +778,12 @@ app.use('/api/politician-trades', createPoliticianRouter({
   pollRunning: () => politicianRuns.running(),
 }));
 
+app.use('/api/liquidity', createLiquidityRouter({
+  store,
+  email: alertEmail,
+  logger: console,
+}));
+
 // ---------------- static client ----------------
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
 app.use(express.static(clientDist));
@@ -795,7 +803,15 @@ void (async () => {
   // than the interval (the process was asleep, or the external ping never
   // arrived), check now. A recent run waits out the remainder.
   startAlertScheduler({
-    run: () => openEgressScope('scheduler alert-check', () => alertRuns.start({ refresh: true, kind: 'check' })),
+    run: () => openEgressScope('scheduler alert-check', async () => {
+      const ack = alertRuns.start({ refresh: true, kind: 'check' });
+      try {
+        await refreshLiquidityAndAlert({ store, email: alertEmail, logger: console });
+      } catch (e) {
+        console.error(`[liquidity] scheduled refresh failed: ${e.message}`);
+      }
+      return ack;
+    }),
     lastRunAt: alertRuns.status().lastRunAt,
     logger: console,
   });
