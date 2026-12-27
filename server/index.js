@@ -48,6 +48,9 @@ import { startPoliticianScheduler } from './politicians/schedule.js';
 import { startAnnualIngest } from './politicians/annualSchedule.js';
 import { createLiquidityRouter } from './liquidity/http.js';
 import { refreshAndAlert as refreshLiquidityAndAlert } from './liquidity/refresh.js';
+import { createInsiderRouter } from './insiders/http.js';
+import { refreshInsiders } from './insiders/refresh.js';
+import { startInsiderScheduler } from './insiders/schedule.js';
 import {
   ANNUAL_BACKFILL_BUDGET_MS,
   ANNUAL_BACKFILL_INITIAL_DELAY_MS,
@@ -784,6 +787,11 @@ app.use('/api/liquidity', createLiquidityRouter({
   logger: console,
 }));
 
+app.use('/api/insiders', createInsiderRouter({
+  store,
+  logger: console,
+}));
+
 // ---------------- static client ----------------
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
 app.use(express.static(clientDist));
@@ -825,6 +833,13 @@ void (async () => {
       logEgress('scheduler history-backfill');
       return summary;
     }),
+    logger: console,
+  });
+  startInsiderScheduler({
+    run: () => openEgressScope('scheduler insiders', () => refreshInsiders({
+      store,
+      logger: console,
+    })),
     logger: console,
   });
   startPoliticianScheduler({

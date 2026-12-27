@@ -981,3 +981,16 @@ a.ext { color: var(--green); text-decoration: none; }
 @media (min-width: 420px) {
   .liq-stats { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---------- insider trading ---------- */
+.ins-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+.ins-span { grid-column: 1 / -1; }
+.ins-hero { font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; }
+.ins-value { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.ins-insider { display: block; margin-top: 10px; }
+.ins-cluster { margin: 0 0 12px; }
+.ins-cluster .ptr-rank { margin-top: 8px; }
+@media (min-width: 720px) {
+  .ins-summary { grid-template-columns: 1fr 1fr 1.2fr; }
+  .ins-span { grid-column: auto; }
+}
