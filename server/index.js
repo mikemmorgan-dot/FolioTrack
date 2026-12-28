@@ -51,6 +51,8 @@ import { refreshAndAlert as refreshLiquidityAndAlert } from './liquidity/refresh
 import { createInsiderRouter } from './insiders/http.js';
 import { refreshInsiders } from './insiders/refresh.js';
 import { startInsiderScheduler } from './insiders/schedule.js';
+import { createGdpNowRouter } from './gdpnow/http.js';
+import { refreshGdpNow } from './gdpnow/refresh.js';
 import {
   ANNUAL_BACKFILL_BUDGET_MS,
   ANNUAL_BACKFILL_INITIAL_DELAY_MS,
@@ -792,6 +794,11 @@ app.use('/api/insiders', createInsiderRouter({
   logger: console,
 }));
 
+app.use('/api/gdpnow', createGdpNowRouter({
+  store,
+  logger: console,
+}));
+
 // ---------------- static client ----------------
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
 app.use(express.static(clientDist));
@@ -817,6 +824,11 @@ void (async () => {
         await refreshLiquidityAndAlert({ store, email: alertEmail, logger: console });
       } catch (e) {
         console.error(`[liquidity] scheduled refresh failed: ${e.message}`);
+      }
+      try {
+        await refreshGdpNow({ store, logger: console });
+      } catch (e) {
+        console.error(`[gdpnow] scheduled refresh failed: ${e.message}`);
       }
       return ack;
     }),

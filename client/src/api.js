@@ -164,6 +164,9 @@ export const api = {
   insiders: () => j('/api/insiders'),
   refreshInsiders: () => j('/api/insiders/refresh', { method: 'POST' }),
   insiderStatus: () => j('/api/insiders/status'),
+  gdpnow: () => j('/api/gdpnow'),
+  refreshGdpNow: () => j('/api/gdpnow/refresh', { method: 'POST' }),
+  gdpnowStatus: () => j('/api/gdpnow/status'),
   testAlertEmail: async () => {
     const res = await fetch('/api/alerts/test-email', { method: 'POST' });
     const body = await res.json().catch(() => ({}));
