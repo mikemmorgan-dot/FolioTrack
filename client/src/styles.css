@@ -982,6 +982,22 @@ a.ext { color: var(--green); text-decoration: none; }
   .liq-stats { grid-template-columns: repeat(3, 1fr); }
 }
 
+/* ---------- GDPNow tracker ---------- */
+.gdp-bea-ln { background: #5aa7ff; }
+.gdp-table { background: var(--surface); border-radius: var(--r); overflow: hidden; margin: 8px 0 16px; }
+.gdp-table-head, .gdp-table-row {
+  display: grid; grid-template-columns: 1.15fr 0.9fr 1fr 1fr;
+  gap: 6px; align-items: center; padding: 10px 12px;
+}
+.gdp-table-head {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-3); font-weight: 700;
+}
+.gdp-table-row { border-top: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+.gdp-table-row span:not(:first-child), .gdp-table-head span:not(:first-child) { text-align: right; }
+.gdp-table-row em { display: block; font-style: normal; font-size: 11px; font-weight: 600; color: var(--text-2); }
+.gdp-table-row.pending { background: rgba(229,168,75,0.08); }
+
 /* ---------- insider trading ---------- */
 .ins-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
 .ins-span { grid-column: 1 / -1; }

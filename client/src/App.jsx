@@ -16,6 +16,7 @@ import CompareTab from './components/tabs/CompareTab.jsx';
 import PoliticianTrades from './components/PoliticianTrades.jsx';
 import LiquidityTracker from './components/LiquidityTracker.jsx';
 import InsiderTrading from './components/InsiderTrading.jsx';
+import GdpNowTracker from './components/GdpNowTracker.jsx';
 
 export const RISK_COLORS = { 1: '#4FC3F7', 2: '#35C9A8', 3: '#E5C044', 4: '#F0913E', 5: '#F0655B' };
 export const RISK_LABELS = { 1: 'Conservative', 2: 'Balanced', 3: 'Balanced Growth', 4: 'Growth', 5: 'Aggressive' };
@@ -50,6 +51,7 @@ export default function App() {
   const [tradesOpen, setTradesOpen] = useState(false);
   const [liquidityOpen, setLiquidityOpen] = useState(false);
   const [insidersOpen, setInsidersOpen] = useState(false);
+  const [gdpNowOpen, setGdpNowOpen] = useState(false);
   const [tradeTicker, setTradeTicker] = useState('');
   const [tradeBadges, setTradeBadges] = useState({});
 
@@ -138,6 +140,7 @@ export default function App() {
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setTradeTicker(''); setTradesOpen(true); }}>Politician trades</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setLiquidityOpen(true); }}>Liquidity Tracker</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setInsidersOpen(true); }}>Insider Trading</button>
+            <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setGdpNowOpen(true); }}>GDPNow Tracker</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setPricesOpen(true); }}>Prices</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setSettingsOpen(true); }}>
               Settings
@@ -224,6 +227,10 @@ export default function App() {
 
       {insidersOpen && (
         <InsiderTrading onClose={() => setInsidersOpen(false)} />
+      )}
+
+      {gdpNowOpen && (
+        <GdpNowTracker onClose={() => setGdpNowOpen(false)} />
       )}
 
       {pricesOpen && (
