@@ -17,7 +17,10 @@ describe('GDPNow format helpers', () => {
       { date: '2026-10-01', value: 0.8 },
     ];
     expect(filterSeries(now, '1Y', '2026-10-01').map((r) => r.date)).toEqual(['2026-07-01', '2026-10-01']);
-    const aligned = alignChartSeries(now.slice(1), [{ date: '2026-07-01', value: 4.3 }]);
+    const aligned = alignChartSeries(now.slice(1), [
+      { date: '1947-04-01', value: -1 },
+      { date: '2026-07-01', value: 4.3 },
+    ]);
     expect(aligned).toEqual([
       { date: '2026-07-01', gdpNow: 3.3, bea: 4.3 },
       { date: '2026-10-01', gdpNow: 0.8, bea: null },

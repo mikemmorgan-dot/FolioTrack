@@ -983,11 +983,11 @@ a.ext { color: var(--green); text-decoration: none; }
 }
 
 /* ---------- GDPNow tracker ---------- */
-.gdp-bea-ln { background: #5aa7ff; }
+.chart-legend .ln.gdp-bea-ln { background: #5aa7ff; }
 .gdp-table { background: var(--surface); border-radius: var(--r); overflow: hidden; margin: 8px 0 16px; }
 .gdp-table-head, .gdp-table-row {
-  display: grid; grid-template-columns: 1.15fr 0.9fr 1fr 1fr;
-  gap: 6px; align-items: center; padding: 10px 12px;
+  display: grid; grid-template-columns: 1.2fr 0.85fr 0.95fr 1fr;
+  gap: 4px; align-items: center; padding: 10px 10px;
 }
 .gdp-table-head {
   font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;

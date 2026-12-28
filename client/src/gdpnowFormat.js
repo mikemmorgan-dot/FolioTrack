@@ -51,12 +51,15 @@ export function filterSeries(points, timeframeId, asOf) {
 }
 
 export function alignChartSeries(gdpNow = [], bea = []) {
+  const nowRows = Array.isArray(gdpNow) ? gdpNow : [];
+  const start = nowRows[0]?.date || null;
+  const beaRows = (Array.isArray(bea) ? bea : []).filter((p) => !start || p.date >= start);
   const dates = [...new Set([
-    ...gdpNow.map((p) => p.date),
-    ...bea.map((p) => p.date),
+    ...nowRows.map((p) => p.date),
+    ...beaRows.map((p) => p.date),
   ])].sort();
-  const nowMap = new Map(gdpNow.map((p) => [p.date, p.value]));
-  const beaMap = new Map(bea.map((p) => [p.date, p.value]));
+  const nowMap = new Map(nowRows.map((p) => [p.date, p.value]));
+  const beaMap = new Map(beaRows.map((p) => [p.date, p.value]));
   return dates.map((date) => ({
     date,
     gdpNow: nowMap.has(date) ? nowMap.get(date) : null,
