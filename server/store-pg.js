@@ -6,6 +6,7 @@ import { normalizePublishedReturns } from './factsheet/publishedReturns.js';
 import { coerceAlertSettings, applyAlertSettingsPatch } from './alerts/settings.js';
 import { installPgPolitician } from './politicians/pgStore.js';
 import { installPgLiquidity } from './liquidity/pgStore.js';
+import { installPgInsiders } from './insiders/pgStore.js';
 import { WEEKS_52_DAYS } from './alerts/drawdown.js';
 import { noteEgress, approxJsonBytes } from './egress.js';
 import {
@@ -774,3 +775,4 @@ export class PgStore {
 
 installPgPolitician(PgStore);
 installPgLiquidity(PgStore);
+installPgInsiders(PgStore);

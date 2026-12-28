@@ -161,6 +161,9 @@ export const api = {
       body: JSON.stringify(body),
     }),
   liquidityStatus: () => j('/api/liquidity/status'),
+  insiders: () => j('/api/insiders'),
+  refreshInsiders: () => j('/api/insiders/refresh', { method: 'POST' }),
+  insiderStatus: () => j('/api/insiders/status'),
   testAlertEmail: async () => {
     const res = await fetch('/api/alerts/test-email', { method: 'POST' });
     const body = await res.json().catch(() => ({}));
