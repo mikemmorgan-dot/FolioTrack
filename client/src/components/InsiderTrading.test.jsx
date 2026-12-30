@@ -94,6 +94,9 @@ describe('Insider Trading dashboard', () => {
     render(<InsiderTrading onClose={() => {}} />);
     expect(await screen.findByText('Insider Trading')).toBeTruthy();
     expect(screen.getByText(/Tracking 2 held SEC equities/)).toBeTruthy();
+    expect(screen.getByText('Most active holdings')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Rank holdings by' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Activity' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('Open-market buys')).toBeTruthy();
     expect(screen.getByText('Open-market sells')).toBeTruthy();
     expect(screen.getByText('Net insider flow')).toBeTruthy();
@@ -105,6 +108,23 @@ describe('Insider Trading dashboard', () => {
     expect(screen.getByRole('group', { name: 'Timeframe' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '90D' }).getAttribute('aria-pressed')).toBe('true');
     expect(document.body.textContent).not.toMatch(/\u2014/);
+  });
+
+  it('ranks holdings by sold, bought, and net and follows the page filters', async () => {
+    render(<InsiderTrading onClose={() => {}} />);
+    await screen.findByText('Most active holdings');
+    const activityRows = screen.getAllByRole('button', { name: /AAPL|NVDA/ }).filter((btn) => btn.className.includes('ins-rank-row'));
+    expect(activityRows[0].textContent).toMatch(/AAPL/);
+    expect(activityRows[0].textContent).toMatch(/Bought/);
+    expect(activityRows[0].textContent).toMatch(/2 trades/);
+    expect(activityRows[0].textContent).toMatch(/2 insiders/);
+    fireEvent.click(screen.getByRole('button', { name: 'Most sold' }));
+    const soldRows = screen.getAllByRole('button', { name: /AAPL|NVDA/ }).filter((btn) => btn.className.includes('ins-rank-row'));
+    expect(soldRows[0].textContent).toMatch(/NVDA/);
+    fireEvent.click(screen.getByRole('button', { name: 'Sells' }));
+    const filteredRows = screen.getAllByRole('button', { name: /NVDA/ }).filter((btn) => btn.className.includes('ins-rank-row'));
+    expect(filteredRows).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /AAPL|NVDA/ }).filter((btn) => btn.className.includes('ins-rank-row'))).toHaveLength(1);
   });
 
   it('filters the feed and switches to the By Holding rollup', async () => {

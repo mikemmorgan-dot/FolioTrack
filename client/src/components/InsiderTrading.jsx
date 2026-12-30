@@ -9,6 +9,8 @@ import {
   formatShares,
   formatUsd,
   prettyDate,
+  RANK_SORTS,
+  rankTickerActivity,
   rollupByHolding,
   signalClass,
   summarizeTrades,
@@ -71,6 +73,7 @@ export default function InsiderTrading({ onClose }) {
   const [q, setQ] = useState('');
   const [ticker, setTicker] = useState('');
   const [view, setView] = useState('trades');
+  const [rankSort, setRankSort] = useState('activity');
 
   async function load() {
     const body = await api.insiders();
@@ -133,6 +136,11 @@ export default function InsiderTrading({ onClose }) {
     window: windowId, model, hide10b51, asOf,
   }), [data, windowId, model, hide10b51, asOf]);
   const summary = summarizeTrades(summaryBase);
+  const tickerRanks = useMemo(
+    () => rankTickerActivity(modelFiltered, { sort: rankSort }),
+    [modelFiltered, rankSort],
+  );
+  const rankMax = tickerRanks.reduce((max, row) => Math.max(max, row.activityValue), 0);
   const clusters = detectClusterBuys(
     filterTrades(data?.trades, { window: '30D', model, hide10b51, asOf }),
     { asOf },
@@ -182,6 +190,51 @@ export default function InsiderTrading({ onClose }) {
             )}
 
             <ChipRow label="Timeframe" options={WINDOWS} value={windowId} onChange={setWindowId} />
+
+            <article className="nav-card ins-rank">
+              <div className="liq-kicker">Most active holdings</div>
+              <p className="ptr-note">
+                Ranked open-market totals for the selected window and filters. Sold, bought, net, trades, and distinct insiders.
+              </p>
+              <ChipRow label="Rank holdings by" options={RANK_SORTS} value={rankSort} onChange={setRankSort} />
+              {tickerRanks.length === 0 && (
+                <p className="ed-hint">No open-market Form 4 trades match this window.</p>
+              )}
+              {tickerRanks.map((row, index) => {
+                const width = rankMax > 0 ? Math.max(6, Math.round((row.activityValue / rankMax) * 100)) : 0;
+                const sellShare = row.activityValue > 0 ? (row.sellValue / row.activityValue) * 100 : 0;
+                return (
+                  <button
+                    key={row.ticker}
+                    type="button"
+                    className="ins-rank-row"
+                    onClick={() => openTicker(row.ticker)}
+                  >
+                    <span className="ins-rank-top">
+                      <span className="ins-rank-name">
+                        <span className="ins-rank-n">{index + 1}</span>
+                        <span className="ptr-rank-ticker">{row.ticker}</span>
+                      </span>
+                      <span className={`ptr-rank-amt ${row.netValue >= 0 ? 'pos' : 'neg'}`}>
+                        {formatUsd(row.netValue, { signed: true })}
+                      </span>
+                    </span>
+                    <span className="ptr-meta">{row.companyName}</span>
+                    <span className="ptr-meta">
+                      Sold {formatUsd(row.sellValue)} · Bought {formatUsd(row.buyValue)}
+                    </span>
+                    <span className="ptr-meta">
+                      {row.tradeCount} trade{row.tradeCount === 1 ? '' : 's'} · {row.insiderCount} insider{row.insiderCount === 1 ? '' : 's'}
+                    </span>
+                    <span className="ins-rank-bar" aria-hidden="true">
+                      <span className="ins-rank-bar-fill" style={{ width: `${width}%` }}>
+                        <span className="ins-rank-bar-sell" style={{ width: `${sellShare}%` }} />
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </article>
 
             <div className="ins-summary">
               <article className="nav-card">

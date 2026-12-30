@@ -11,6 +11,13 @@ export const SIDES = [
   { id: 'sells', label: 'Sells' },
 ];
 
+export const RANK_SORTS = [
+  { id: 'activity', label: 'Activity' },
+  { id: 'sold', label: 'Most sold' },
+  { id: 'bought', label: 'Most bought' },
+  { id: 'net', label: 'Net' },
+];
+
 export function prettyDate(iso) {
   if (!iso) return 'n/a';
   const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
@@ -199,4 +206,61 @@ export function signalClass(signal) {
   if (signal === 'Net Selling') return 'amber';
   if (signal === 'Mixed') return 'neutral';
   return 'neutral';
+}
+
+function tradeValue(trade) {
+  const n = Number(trade?.totalValue);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function rankTickerActivity(trades, { sort = 'activity' } = {}) {
+  const byTicker = new Map();
+  for (const trade of trades || []) {
+    if (trade?.side !== 'buy' && trade?.side !== 'sell') continue;
+    const key = String(trade.ticker || '').trim().toUpperCase();
+    if (!key) continue;
+    if (!byTicker.has(key)) {
+      byTicker.set(key, {
+        ticker: trade.ticker,
+        companyName: trade.companyName || trade.ticker,
+        buyValue: 0,
+        sellValue: 0,
+        tradeCount: 0,
+        insiders: new Set(),
+      });
+    }
+    const row = byTicker.get(key);
+    const value = tradeValue(trade);
+    if (trade.side === 'buy') row.buyValue += value;
+    else row.sellValue += value;
+    row.tradeCount += 1;
+    if (trade.insiderName) row.insiders.add(trade.insiderName);
+    if (!row.companyName && trade.companyName) row.companyName = trade.companyName;
+  }
+
+  const rows = [...byTicker.values()].map((row) => ({
+    ticker: row.ticker,
+    companyName: row.companyName,
+    buyValue: row.buyValue,
+    sellValue: row.sellValue,
+    netValue: row.buyValue - row.sellValue,
+    tradeCount: row.tradeCount,
+    insiderCount: row.insiders.size,
+    activityValue: row.buyValue + row.sellValue,
+  }));
+
+  const mode = String(sort || 'activity');
+  rows.sort((a, b) => {
+    if (mode === 'sold') {
+      return b.sellValue - a.sellValue || b.activityValue - a.activityValue || a.ticker.localeCompare(b.ticker);
+    }
+    if (mode === 'bought') {
+      return b.buyValue - a.buyValue || b.activityValue - a.activityValue || a.ticker.localeCompare(b.ticker);
+    }
+    if (mode === 'net') {
+      return a.netValue - b.netValue || b.sellValue - a.sellValue || a.ticker.localeCompare(b.ticker);
+    }
+    return b.activityValue - a.activityValue || b.sellValue - a.sellValue || a.ticker.localeCompare(b.ticker);
+  });
+  return rows;
 }
