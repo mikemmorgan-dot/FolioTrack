@@ -12,6 +12,7 @@ import { installMemoryPolitician } from './politicians/memoryStore.js';
 import { installMemoryLiquidity } from './liquidity/memoryStore.js';
 import { installMemoryInsiders } from './insiders/memoryStore.js';
 import { installMemoryGdpNow } from './gdpnow/memoryStore.js';
+import { installMemoryDollar } from './dollar/memoryStore.js';
 import { snapshotFromSeries } from './alerts/drawdown.js';
 import { monthEndCloses } from './perf.js';
 
@@ -365,3 +366,4 @@ installMemoryPolitician(JsonStore);
 installMemoryLiquidity(JsonStore);
 installMemoryInsiders(JsonStore);
 installMemoryGdpNow(JsonStore);
+installMemoryDollar(JsonStore);
