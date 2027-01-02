@@ -53,6 +53,8 @@ import { refreshInsiders } from './insiders/refresh.js';
 import { startInsiderScheduler } from './insiders/schedule.js';
 import { createGdpNowRouter } from './gdpnow/http.js';
 import { refreshGdpNow } from './gdpnow/refresh.js';
+import { createDollarRouter } from './dollar/http.js';
+import { refreshAndAlert as refreshDollarAndAlert } from './dollar/refresh.js';
 import {
   ANNUAL_BACKFILL_BUDGET_MS,
   ANNUAL_BACKFILL_INITIAL_DELAY_MS,
@@ -799,6 +801,12 @@ app.use('/api/gdpnow', createGdpNowRouter({
   logger: console,
 }));
 
+app.use('/api/dollar', createDollarRouter({
+  store,
+  email: alertEmail,
+  logger: console,
+}));
+
 // ---------------- static client ----------------
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
 app.use(express.static(clientDist));
@@ -829,6 +837,11 @@ void (async () => {
         await refreshGdpNow({ store, logger: console });
       } catch (e) {
         console.error(`[gdpnow] scheduled refresh failed: ${e.message}`);
+      }
+      try {
+        await refreshDollarAndAlert({ store, email: alertEmail, logger: console });
+      } catch (e) {
+        console.error(`[dollar] scheduled refresh failed: ${e.message}`);
       }
       return ack;
     }),

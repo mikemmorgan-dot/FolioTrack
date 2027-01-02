@@ -167,6 +167,16 @@ export const api = {
   gdpnow: () => j('/api/gdpnow'),
   refreshGdpNow: () => j('/api/gdpnow/refresh', { method: 'POST' }),
   gdpnowStatus: () => j('/api/gdpnow/status'),
+  dollar: () => j('/api/dollar'),
+  refreshDollar: () => j('/api/dollar/refresh', { method: 'POST' }),
+  dollarSettings: () => j('/api/dollar/settings'),
+  saveDollarSettings: (body) =>
+    j('/api/dollar/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  dollarStatus: () => j('/api/dollar/status'),
   testAlertEmail: async () => {
     const res = await fetch('/api/alerts/test-email', { method: 'POST' });
     const body = await res.json().catch(() => ({}));

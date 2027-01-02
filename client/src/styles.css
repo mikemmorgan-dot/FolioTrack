@@ -982,6 +982,11 @@ a.ext { color: var(--green); text-decoration: none; }
   .liq-stats { grid-template-columns: repeat(3, 1fr); }
 }
 
+/* ---------- dollar tracker ---------- */
+.liq-hero .ptr-note { margin-top: 8px; }
+.liq-hero .pill { white-space: nowrap; flex-shrink: 0; font-size: 11px; }
+.dollar-linechart { height: 180px; }
+
 /* ---------- GDPNow tracker ---------- */
 .chart-legend .ln.gdp-bea-ln { background: #5aa7ff; }
 .gdp-table { background: var(--surface); border-radius: var(--r); overflow: hidden; margin: 8px 0 16px; }

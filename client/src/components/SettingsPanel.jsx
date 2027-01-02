@@ -126,6 +126,13 @@ export default function SettingsPanel({ onClose, onSaved, onAlertCount }) {
   const [liqNote, setLiqNote] = useState('');
   const [liqBillions, setLiqBillions] = useState('150');
   const [liqPct, setLiqPct] = useState('2.5');
+  const [dolSettings, setDolSettings] = useState(null);
+  const [dolStatus, setDolStatus] = useState(null);
+  const [dolNote, setDolNote] = useState('');
+  const [dolHigh, setDolHigh] = useState('0');
+  const [dolWeekly, setDolWeekly] = useState('2');
+  const [dolEm, setDolEm] = useState('25');
+  const [dolGold, setDolGold] = useState('15');
 
   useEffect(() => {
     api.politicianSettings().then(setPtrSettings).catch(() => {});
@@ -135,6 +142,14 @@ export default function SettingsPanel({ onClose, onSaved, onAlertCount }) {
       if (s?.bigMovePct != null) setLiqPct(String(s.bigMovePct));
     }).catch(() => {});
     api.liquidityStatus().then(setLiqStatus).catch(() => {});
+    api.dollarSettings().then((s) => {
+      setDolSettings(s);
+      if (s?.dxyHighLevel != null) setDolHigh(String(s.dxyHighLevel));
+      if (s?.weeklyMovePct != null) setDolWeekly(String(s.weeklyMovePct));
+      if (s?.emSpreadWidenBps != null) setDolEm(String(s.emSpreadWidenBps));
+      if (s?.goldDrawdownPct != null) setDolGold(String(s.goldDrawdownPct));
+    }).catch(() => {});
+    api.dollarStatus().then(setDolStatus).catch(() => {});
   }, []);
 
   async function savePtr(patch) {
@@ -156,6 +171,21 @@ export default function SettingsPanel({ onClose, onSaved, onAlertCount }) {
       api.liquidityStatus().then(setLiqStatus).catch(() => {});
     } catch (e) {
       setLiqNote(e.message);
+    }
+  }
+
+  async function saveDol(patch) {
+    try {
+      const next = await api.saveDollarSettings(patch);
+      setDolSettings(next);
+      if (next?.dxyHighLevel != null) setDolHigh(String(next.dxyHighLevel));
+      if (next?.weeklyMovePct != null) setDolWeekly(String(next.weeklyMovePct));
+      if (next?.emSpreadWidenBps != null) setDolEm(String(next.emSpreadWidenBps));
+      if (next?.goldDrawdownPct != null) setDolGold(String(next.goldDrawdownPct));
+      setDolNote('Saved');
+      api.dollarStatus().then(setDolStatus).catch(() => {});
+    } catch (e) {
+      setDolNote(e.message);
     }
   }
 
@@ -551,6 +581,102 @@ export default function SettingsPanel({ onClose, onSaved, onAlertCount }) {
           {liqStatus?.lastAlertError ? ` Last email error: ${liqStatus.lastAlertError}.` : ''}
         </p>
         {liqNote && <p className="ed-hint">{liqNote}</p>}
+
+        <div className="ed-section">Dollar alerts</div>
+        <p className="ed-hint">
+          Emails go to the alert email above when the dollar index closes above its 2022 high, the dollar makes a big weekly move, USD/CAD breaks its trailing 52-week high, EM corporate spreads widen sharply, or gold breaks down. A condition emails once and stays quiet until it clears. The weekly move can email again on a later observation date.
+        </p>
+        <div className="switch-row">
+          <div>
+            <div className="switch-label">Dollar alerts {dolSettings?.dollarAlertsEnabled === false ? 'off' : 'on'}</div>
+          </div>
+          <button type="button" role="switch" aria-label="Dollar alerts"
+            aria-checked={dolSettings?.dollarAlertsEnabled !== false}
+            className={`switch${dolSettings?.dollarAlertsEnabled !== false ? ' on' : ''}`}
+            onClick={() => saveDol({ dollarAlertsEnabled: dolSettings?.dollarAlertsEnabled === false })}
+          ><span /></button>
+        </div>
+        <div className="switch-row">
+          <div>
+            <div className="switch-label">2022 high close</div>
+            <p className="ed-hint">Alert when the shown dollar index closes above its 2022 high. Leave the threshold at 0 to use the series high, about 114 for DXY.</p>
+          </div>
+          <button type="button" role="switch" aria-label="2022 high close"
+            aria-checked={dolSettings?.dxyHighEnabled !== false}
+            className={`switch${dolSettings?.dxyHighEnabled !== false ? ' on' : ''}`}
+            onClick={() => saveDol({ dxyHighEnabled: dolSettings?.dxyHighEnabled === false })}
+          ><span /></button>
+        </div>
+        <label className="field"><span>2022 high threshold (0 = series high)</span>
+          <input type="number" inputMode="decimal" min="0" max="250" step="0.01" value={dolHigh}
+            onChange={(e) => setDolHigh(e.target.value)}
+            onBlur={() => saveDol({ dxyHighLevel: Number(dolHigh) })} />
+        </label>
+        <div className="switch-row">
+          <div>
+            <div className="switch-label">Big weekly dollar move</div>
+            <p className="ed-hint">Alert when the 1-week change is at least this percent, up or down.</p>
+          </div>
+          <button type="button" role="switch" aria-label="Big weekly dollar move"
+            aria-checked={dolSettings?.weeklyMoveEnabled !== false}
+            className={`switch${dolSettings?.weeklyMoveEnabled !== false ? ' on' : ''}`}
+            onClick={() => saveDol({ weeklyMoveEnabled: dolSettings?.weeklyMoveEnabled === false })}
+          ><span /></button>
+        </div>
+        <label className="field"><span>Weekly dollar move threshold (%)</span>
+          <input type="number" inputMode="decimal" min="0.1" max="50" step="0.1" value={dolWeekly}
+            onChange={(e) => setDolWeekly(e.target.value)}
+            onBlur={() => saveDol({ weeklyMovePct: Number(dolWeekly) })} />
+        </label>
+        <div className="switch-row">
+          <div>
+            <div className="switch-label">USD/CAD 52-week breakout</div>
+            <p className="ed-hint">Alert when USD/CAD closes above its trailing 52-week high, which is a weaker CAD.</p>
+          </div>
+          <button type="button" role="switch" aria-label="USD/CAD 52-week breakout"
+            aria-checked={dolSettings?.usdcadBreakoutEnabled !== false}
+            className={`switch${dolSettings?.usdcadBreakoutEnabled !== false ? ' on' : ''}`}
+            onClick={() => saveDol({ usdcadBreakoutEnabled: dolSettings?.usdcadBreakoutEnabled === false })}
+          ><span /></button>
+        </div>
+        <div className="switch-row">
+          <div>
+            <div className="switch-label">EM spread stress</div>
+            <p className="ed-hint">Alert when the EM corporate OAS widens by at least this many basis points over 4 weeks.</p>
+          </div>
+          <button type="button" role="switch" aria-label="EM spread stress"
+            aria-checked={dolSettings?.emStressEnabled !== false}
+            className={`switch${dolSettings?.emStressEnabled !== false ? ' on' : ''}`}
+            onClick={() => saveDol({ emStressEnabled: dolSettings?.emStressEnabled === false })}
+          ><span /></button>
+        </div>
+        <label className="field"><span>EM spread widening (bp, 4-week)</span>
+          <input type="number" inputMode="decimal" min="1" max="500" step="1" value={dolEm}
+            onChange={(e) => setDolEm(e.target.value)}
+            onBlur={() => saveDol({ emSpreadWidenBps: Number(dolEm) })} />
+        </label>
+        <div className="switch-row">
+          <div>
+            <div className="switch-label">Gold breakdown</div>
+            <p className="ed-hint">Alert when gold closes below its 200-day average, or falls at least this percent from its 52-week high.</p>
+          </div>
+          <button type="button" role="switch" aria-label="Gold breakdown"
+            aria-checked={dolSettings?.goldBreakdownEnabled !== false}
+            className={`switch${dolSettings?.goldBreakdownEnabled !== false ? ' on' : ''}`}
+            onClick={() => saveDol({ goldBreakdownEnabled: dolSettings?.goldBreakdownEnabled === false })}
+          ><span /></button>
+        </div>
+        <label className="field"><span>Gold drawdown threshold (%)</span>
+          <input type="number" inputMode="decimal" min="1" max="80" step="1" value={dolGold}
+            onChange={(e) => setDolGold(e.target.value)}
+            onBlur={() => saveDol({ goldDrawdownPct: Number(dolGold) })} />
+        </label>
+        <p className="ed-hint">
+          Last checked: {dolStatus?.lastCheckedAt ? formatWhen(dolStatus.lastCheckedAt) : 'not yet'}.
+          Last alert sent: {dolStatus?.lastAlertSentAt ? formatWhen(dolStatus.lastAlertSentAt) : 'none'}.
+          {dolStatus?.lastAlertError ? ` Last email error: ${dolStatus.lastAlertError}.` : ''}
+        </p>
+        {dolNote && <p className="ed-hint">{dolNote}</p>}
       </div>
     </div>
   );

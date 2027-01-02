@@ -13,6 +13,9 @@ vi.mock('../api.js', async () => {
       liquiditySettings: vi.fn(),
       liquidityStatus: vi.fn(),
       saveLiquiditySettings: vi.fn(),
+      dollarSettings: vi.fn(),
+      dollarStatus: vi.fn(),
+      saveDollarSettings: vi.fn(),
     },
   };
 });
@@ -40,6 +43,22 @@ beforeEach(() => {
     lastCheckedAt: '2026-12-17T12:00:00.000Z',
     lastAlertSentAt: null,
   });
+  api.dollarSettings.mockResolvedValue({
+    dollarAlertsEnabled: true,
+    dxyHighEnabled: true,
+    weeklyMoveEnabled: true,
+    usdcadBreakoutEnabled: true,
+    emStressEnabled: true,
+    goldBreakdownEnabled: true,
+    dxyHighLevel: 0,
+    weeklyMovePct: 2,
+    emSpreadWidenBps: 25,
+    goldDrawdownPct: 15,
+  });
+  api.dollarStatus.mockResolvedValue({
+    lastCheckedAt: '2027-01-02T04:00:00.000Z',
+    lastAlertSentAt: null,
+  });
 });
 
 afterEach(() => {
@@ -57,7 +76,7 @@ describe('Liquidity alerts settings', () => {
     expect(screen.getByRole('switch', { name: 'Liquidity alerts' })).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Big weekly move' })).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Regime shift' })).toBeTruthy();
-    expect(screen.getByText(/Last checked:/)).toBeTruthy();
+    expect(screen.getAllByText(/Last checked:/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Each weekly WALCL release/).textContent).not.toMatch(/\u2014/);
     expect(screen.getByText(/Alert when net liquidity crosses/).textContent).not.toMatch(/\u2014/);
   });

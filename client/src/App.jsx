@@ -17,6 +17,7 @@ import PoliticianTrades from './components/PoliticianTrades.jsx';
 import LiquidityTracker from './components/LiquidityTracker.jsx';
 import InsiderTrading from './components/InsiderTrading.jsx';
 import GdpNowTracker from './components/GdpNowTracker.jsx';
+import DollarTracker from './components/DollarTracker.jsx';
 
 export const RISK_COLORS = { 1: '#4FC3F7', 2: '#35C9A8', 3: '#E5C044', 4: '#F0913E', 5: '#F0655B' };
 export const RISK_LABELS = { 1: 'Conservative', 2: 'Balanced', 3: 'Balanced Growth', 4: 'Growth', 5: 'Aggressive' };
@@ -52,6 +53,7 @@ export default function App() {
   const [liquidityOpen, setLiquidityOpen] = useState(false);
   const [insidersOpen, setInsidersOpen] = useState(false);
   const [gdpNowOpen, setGdpNowOpen] = useState(false);
+  const [dollarOpen, setDollarOpen] = useState(false);
   const [tradeTicker, setTradeTicker] = useState('');
   const [tradeBadges, setTradeBadges] = useState({});
 
@@ -141,6 +143,7 @@ export default function App() {
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setLiquidityOpen(true); }}>Liquidity Tracker</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setInsidersOpen(true); }}>Insider Trading</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setGdpNowOpen(true); }}>GDPNow Tracker</button>
+            <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setDollarOpen(true); }}>Dollar Tracker</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setPricesOpen(true); }}>Prices</button>
             <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setSettingsOpen(true); }}>
               Settings
@@ -231,6 +234,10 @@ export default function App() {
 
       {gdpNowOpen && (
         <GdpNowTracker onClose={() => setGdpNowOpen(false)} />
+      )}
+
+      {dollarOpen && (
+        <DollarTracker onClose={() => setDollarOpen(false)} />
       )}
 
       {pricesOpen && (

@@ -8,6 +8,7 @@ import { installPgPolitician } from './politicians/pgStore.js';
 import { installPgLiquidity } from './liquidity/pgStore.js';
 import { installPgInsiders } from './insiders/pgStore.js';
 import { installPgGdpNow } from './gdpnow/pgStore.js';
+import { installPgDollar } from './dollar/pgStore.js';
 import { WEEKS_52_DAYS } from './alerts/drawdown.js';
 import { noteEgress, approxJsonBytes } from './egress.js';
 import {
@@ -778,3 +779,4 @@ installPgPolitician(PgStore);
 installPgLiquidity(PgStore);
 installPgInsiders(PgStore);
 installPgGdpNow(PgStore);
+installPgDollar(PgStore);
