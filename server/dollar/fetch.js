@@ -62,7 +62,7 @@ export function parseYahooChart(json, symbol) {
   const points = [];
   for (let i = 0; i < ts.length; i += 1) {
     const close = Number(closes[i]);
-    if (!Number.isFinite(close)) continue;
+    if (!Number.isFinite(close) || close <= 0) continue;
     const date = new Date(ts[i] * 1000).toISOString().slice(0, 10);
     points.push({ date, value: close });
   }
@@ -110,7 +110,7 @@ export function parseTwelveSeries(json, symbol) {
   const values = Array.isArray(json.values) ? json.values : [];
   const points = values
     .map((row) => ({ date: String(row.datetime || '').slice(0, 10), value: Number(row.close) }))
-    .filter((row) => /^\d{4}-\d{2}-\d{2}$/.test(row.date) && Number.isFinite(row.value))
+    .filter((row) => /^\d{4}-\d{2}-\d{2}$/.test(row.date) && Number.isFinite(row.value) && row.value > 0)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   if (!points.length) throw new Error(`Twelve Data returned no rows for ${symbol}`);
   return { seriesId: symbol, points: trimSeries(points) };

@@ -66,7 +66,7 @@ export default function DollarChart({
         {refLine != null && <span className="muted">{refLabel} {formatValue(refLine)}</span>}
       </div>
       <svg
-        className="linechart"
+        className="linechart dollar-linechart"
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
         role="img"
@@ -84,12 +84,13 @@ export default function DollarChart({
             stroke="#E5A84B"
             strokeWidth="1.4"
             strokeDasharray="4 3"
+            vectorEffect="non-scaling-stroke"
           />
         )}
         {geom.alignedOverlay.length >= 2 && (
-          <path d={geom.overlayPath} fill="none" stroke="var(--text-2)" strokeWidth="1.6" opacity="0.55" strokeLinejoin="round" />
+          <path d={geom.overlayPath} fill="none" stroke="var(--text-2)" strokeWidth="1.6" opacity="0.55" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         )}
-        <path d={geom.path(series)} fill="none" stroke={color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={geom.path(series)} fill="none" stroke={color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         {active != null && (
           <circle cx={geom.x(active, series.length)} cy={geom.y(series[active].value)} r="3.4" fill={color} />
         )}
